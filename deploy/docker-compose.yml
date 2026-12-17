@@ -5,13 +5,16 @@ services:
       POSTGRES_DB: musiwatch
       POSTGRES_USER: musiwatch
       POSTGRES_PASSWORD: ${DB_PASSWORD:?isi DB_PASSWORD di file .env}
-    volumes: [dbdata:/var/lib/postgresql/data]
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+      - ../api/db:/docker-entrypoint-initdb.d:ro
+    ports: ["127.0.0.1:5432:5432"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U musiwatch -d musiwatch"]
       interval: 5s
       retries: 10
   api:
-    image: musiwatch/api:0.2.0
+    image: musiwatch/api:0.3.0
     build: { context: ../api }
     environment:
       DATABASE_URL: postgresql://musiwatch:${DB_PASSWORD}@db:5432/musiwatch

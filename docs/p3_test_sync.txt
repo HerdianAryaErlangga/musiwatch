@@ -1,0 +1,15 @@
+1) baru        -> created
+{"results":[{"id":"d0597510-dc62-4629-8241-7d1afa35a201","status":"created","version":1}]}
+2) kirim ulang -> duplicate
+{"results":[{"id":"d0597510-dc62-4629-8241-7d1afa35a201","status":"duplicate","version":1}]}
+3) ubah v1     -> updated
+{"results":[{"id":"d0597510-dc62-4629-8241-7d1afa35a201","status":"updated","version":2}]}
+4) ubah v1 lagi-> conflict
+{"results":[{"id":"d0597510-dc62-4629-8241-7d1afa35a201","status":"conflict","server_version":2}]}
+5) hapus v2    -> updated (tombstone)
+{"results":[{"id":"d0597510-dc62-4629-8241-7d1afa35a201","status":"updated","version":3}]}
+6) pull        -> baris dengan deleted=true dan change_seq terbaru
+            "id": "d0597510-dc62-4629-8241-7d1afa35a201",
+            "version": 3,
+            "deleted": true,
+            "change_seq": 3

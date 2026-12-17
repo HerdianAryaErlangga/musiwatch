@@ -1,13 +1,14 @@
-# Sumber: Modul Praktikum P1, Langkah 1 (verbatim)
+# Sumber: Modul Praktikum P1 Langkah 1 + P2 Langkah 1 + P3 Langkah 2 (router sync, readiness ke DB)
 import hashlib, json, random, time
 import os
 from datetime import datetime, timezone
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.gzip import GZipMiddleware
+from .sync import pool, router as sync_router
 
 app = FastAPI(title="MusiWatch API - Praktik 1")
 app.add_middleware(GZipMiddleware, minimum_size=1000)
-
+app.include_router(sync_router)
 STATIONS = [{"id": f"S-{i:03d}", "name": f"Stasiun {i}",
              "region": "ilir-barat" if i % 2 else "seberang-ulu",
              "lat": round(-2.99 + i * 0.001, 6), "lon": round(104.75 + i * 0.001, 6),
@@ -40,5 +41,12 @@ def live():
     return {"status": "alive"}
 
 @app.get("/health/ready")
-def ready():
-    return {"status": "ready", "db_configured": bool(DATABASE_URL)}
+def ready(response: Response):
+    # Praktik 3: siap hanya bila database dapat dijangkau (gagal = 503)
+    try:
+        with pool.connection(timeout=2) as conn:
+            conn.execute("SELECT 1")
+        return {"status": "ready"}
+    except Exception:
+        response.status_code = 503
+        return {"status": "not-ready"}
