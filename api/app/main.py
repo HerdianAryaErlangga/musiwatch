@@ -1,5 +1,6 @@
 # Sumber: Modul Praktikum P1, Langkah 1 (verbatim)
 import hashlib, json, random, time
+import os
 from datetime import datetime, timezone
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.gzip import GZipMiddleware
@@ -31,3 +32,13 @@ def flaky():
         return Response(status_code=503)
     time.sleep(random.uniform(0.05, 0.4))
     return {"ok": True, "ts": datetime.now(timezone.utc).isoformat()}
+
+DATABASE_URL = os.environ.get("DATABASE_URL", "")
+
+@app.get("/health/live")
+def live():
+    return {"status": "alive"}
+
+@app.get("/health/ready")
+def ready():
+    return {"status": "ready", "db_configured": bool(DATABASE_URL)}

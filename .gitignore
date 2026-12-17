@@ -9,3 +9,6 @@ android/build/
 android/app/build/
 android/.idea/
 android/local.properties
+
+deploy/.env
+__pycache__/
