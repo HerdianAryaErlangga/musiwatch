@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.gzip import GZipMiddleware
 
-app = FastAPI(title="MusiWatch API - Praktik 1")
+app = FastAPI(title="MusiWatch API - Praktik 2")
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 STATIONS = [{"id": f"S-{i:03d}", "name": f"Stasiun {i}",
