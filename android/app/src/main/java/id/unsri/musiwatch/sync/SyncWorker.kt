@@ -13,7 +13,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
-    private val api = SyncApi(buildClient(withRetry = false), BASE_URL)  // retry diatur WorkManager
+    private val api = SyncApi(
+        buildClient(applicationContext, withRetry = false),
+        BASE_URL)  // retry diatur WorkManager
     private val prefs = applicationContext.getSharedPreferences("sync", Context.MODE_PRIVATE)
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {

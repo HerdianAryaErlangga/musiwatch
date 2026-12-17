@@ -1,0 +1,18 @@
+S  tanpa token            (401): 401
+S  token acak             (401): 401
+I  IB ke S-001 sendiri    (200): 200
+I  IB ke S-002 (BOLA)     (403): 403
+I  SU ke S-002 sendiri    (200): 200
+E  push IB ke S-002 -> harus status forbidden:
+{"results":[{"id":"7a3c8c36-349a-4143-883f-4a6cd29a6cce","status":"forbidden"}]}
+T  push IB ke S-001 dengan officer_id palsu 'u-admin-palsu' -> harus created:
+{"results":[{"id":"7a3c8c36-349a-4143-883f-4a6cd29a6cce","status":"created","version":1}]}
+I  pull IB: jumlah baris per stasiun (hanya wilayah ilir-barat, nomor ganjil):
+      8 "station_id":"S-001"
+I  pull SU (tidak boleh ada S-001):
+D  batch 501 item         (422): 422
+ officer_id | station_id 
+------------+------------
+ u-ib-1     | S-001
+(1 row)
+

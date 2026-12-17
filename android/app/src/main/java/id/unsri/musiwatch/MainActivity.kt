@@ -19,6 +19,13 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.launch
+import id.unsri.musiwatch.auth.AuthApi
+import id.unsri.musiwatch.auth.TokenStore
+import id.unsri.musiwatch.net.BASE_URL
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import java.util.concurrent.TimeUnit
 
 class MainActivity : AppCompatActivity() {
     private val officerId = "u-118" // praktik 3 belum punya login; ID petugas tetap
@@ -27,8 +34,16 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
+        // Periksa apakah token login sudah tersimpan.
+        if (TokenStore.load(this).isNullOrBlank()) {
+            showLoginScreen()
+            return
+        }
+
         val dao = AppDb.get(applicationContext).measurementDao()
-        schedulePeriodicSync(applicationContext) // sekali saat aplikasi mulai
+
+// Sinkronisasi dijadwalkan setelah pengguna memiliki token.
+        schedulePeriodicSync(applicationContext)
 
         val decimal = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
         val etStation = EditText(this).apply { hint = "ID stasiun"; setText("S-001") }
@@ -91,6 +106,86 @@ class MainActivity : AppCompatActivity() {
                         "$ikon ${m.stationId}  pH ${m.ph ?: "-"}  NTU ${m.turbidityNtu ?: "-"}  suhu ${m.tempC ?: "-"}\n" +
                             "${fmt.format(Date(m.measuredAt))}  [${m.syncState}] v${m.version ?: "-"}"
                     }
+            }
+        }
+    }
+
+    private fun showLoginScreen() {
+        val layout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(32, 160, 32, 32)
+        }
+
+        val title = TextView(this).apply {
+            text = "MusiWatch Login"
+            textSize = 24f
+        }
+
+        val etUsername = EditText(this).apply {
+            hint = "Username"
+        }
+
+        val etPassword = EditText(this).apply {
+            hint = "Password"
+            inputType = InputType.TYPE_CLASS_TEXT or
+                    InputType.TYPE_TEXT_VARIATION_PASSWORD
+        }
+
+        val btnLogin = Button(this).apply {
+            text = "Login"
+        }
+
+        val tvStatus = TextView(this)
+
+        layout.addView(title)
+        layout.addView(etUsername)
+        layout.addView(etPassword)
+        layout.addView(btnLogin)
+        layout.addView(tvStatus)
+
+        setContentView(layout)
+
+        // Klien login tanpa AuthInterceptor karena belum memiliki JWT.
+        val loginClient = OkHttpClient.Builder()
+            .connectTimeout(5, TimeUnit.SECONDS)
+            .readTimeout(10, TimeUnit.SECONDS)
+            .build()
+
+        val authApi = AuthApi(loginClient, BASE_URL)
+
+        btnLogin.setOnClickListener {
+            val username = etUsername.text.toString().trim()
+            val password = etPassword.text.toString()
+
+            if (username.isEmpty() || password.isEmpty()) {
+                tvStatus.text = "Username dan password wajib diisi."
+                return@setOnClickListener
+            }
+
+            btnLogin.isEnabled = false
+            tvStatus.text = "Sedang melakukan login..."
+
+            lifecycleScope.launch {
+                try {
+                    val result = withContext(Dispatchers.IO) {
+                        authApi.login(username, password)
+                    }
+
+                    // Simpan JWT dalam penyimpanan terenkripsi.
+                    TokenStore.save(this@MainActivity, result.access_token)
+
+                    Toast.makeText(
+                        this@MainActivity,
+                        "Login berhasil",
+                        Toast.LENGTH_SHORT
+                    ).show()
+
+                    recreate()
+
+                } catch (e: Exception) {
+                    tvStatus.text = "Login gagal: ${e.message}"
+                    btnLogin.isEnabled = true
+                }
             }
         }
     }

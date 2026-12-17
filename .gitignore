@@ -12,3 +12,5 @@ android/local.properties
 
 deploy/.env
 __pycache__/
+
+.venv*/

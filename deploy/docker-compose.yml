@@ -14,14 +14,24 @@ services:
       interval: 5s
       retries: 10
   api:
-    image: musiwatch/api:0.3.0
+    image: musiwatch/api:0.4.0
     build: { context: ../api }
     environment:
       DATABASE_URL: postgresql://musiwatch:${DB_PASSWORD}@db:5432/musiwatch
-    ports: ["8000:8000"]
+      JWT_PRIVATE_KEY_FILE: /run/secrets/jwt/jwt_private.pem
+      JWT_PUBLIC_KEY_FILE: /run/secrets/jwt/jwt_public.pem
+    volumes: ["./secrets:/run/secrets/jwt:ro"]
+    expose: ["8000"]          # P4a: API tidak lagi dibuka ke host; hanya lewat Caddy
     depends_on:
       db: { condition: service_healthy }
     deploy:
       resources: { limits: { cpus: "0.5", memory: 256M } }
+  caddy:
+    image: caddy:2.8-alpine
+    ports: ["8443:8443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./certs:/certs:ro
+    depends_on: [api]
 volumes:
   dbdata:

@@ -1,0 +1,56 @@
+* !!! WARNING !!!
+* This is a debug build of libcurl, do not use in production.
+* Host localhost:8443 was resolved.
+* IPv6: ::1
+* IPv4: 127.0.0.1
+*   Trying [::1]:8443...
+* schannel: SSL/TLS connection with localhost port 8443 (step 1/3)
+* schannel: disabled server certificate revocation checks
+* schannel: disabled automatic use of client certificate
+* ALPN: curl offers http/1.1
+* schannel: sending initial handshake data: sending 447 bytes.
+* schannel: sent initial handshake data: sent 447 bytes
+* schannel: SSL/TLS connection with localhost port 8443 (step 2/3)
+* schannel: failed to receive handshake, need more data
+* schannel: SSL/TLS connection with localhost port 8443 (step 2/3)
+* schannel: sending next handshake data: sending 64 bytes.
+* schannel: SSL/TLS handshake complete
+* schannel: added 1 certificate(s) from CA file 'C:\Users\asus\AppData\Local\mkcert/rootCA.pem'
+* schannel: connection hostname (localhost) did not match against certificate name (api.musiwatch.test)
+* schannel: connection hostname (localhost) validated against certificate name (localhost)
+* schannel: SSL/TLS connection with localhost port 8443 (step 3/3)
+* ALPN: server accepted http/1.1
+* Established connection to localhost (::1 port 8443) from ::1 port 13945 
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0* using HTTP/1.x
+* sending last upload chunk of 89 bytes
+* Curl_xfer_send(len=89, eos=1) -> 0, 89
+> GET /health/live HTTP/1.1
+> Host: localhost:8443
+> User-Agent: curl/8.23.0
+> Accept: */*
+> 
+* Request completely sent off
+* schannel: remote party requests renegotiation
+* schannel: renegotiating SSL/TLS connection
+* schannel: SSL/TLS connection with localhost port 8443 (step 2/3)
+* schannel: SSL/TLS handshake complete
+* schannel: reusing certificate store from cache
+* schannel: connection hostname (localhost) did not match against certificate name (api.musiwatch.test)
+* schannel: connection hostname (localhost) validated against certificate name (localhost)
+* schannel: SSL/TLS connection with localhost port 8443 (step 3/3)
+* schannel: SSL/TLS connection renegotiated
+< HTTP/1.1 200 OK
+< Alt-Svc: h3=":8443"; ma=2592000
+< Content-Length: 18
+< Content-Type: application/json
+< Date: Thu, 17 Dec 2026 22:02:40 GMT
+< Server: Caddy
+< Server: uvicorn
+< 
+{ [18 bytes data]
+100     18 100     18   0      0    133      0                              0100     18 100     18   0      0    133      0                              0100     18 100     18   0      0    133      0                              0
+* Connection #0 to host localhost:8443 left intact
+{"status":"alive"}metrics lewat Caddy: 404
+curl: (7) Failed to connect to localhost:8000 after 1 ms: Could not connect to server

@@ -9,14 +9,30 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import android.content.Context
+import id.unsri.musiwatch.auth.TokenStore
+import id.unsri.musiwatch.auth.AuthInterceptor
 
-const val BASE_URL = "http://10.0.2.2:8000"   // localhost laptop dilihat dari emulator
+const val BASE_URL = "https://10.0.2.2:8443"  // localhost laptop dilihat dari emulator
 
-fun buildClient(withRetry: Boolean): OkHttpClient {
+fun buildClient(
+    context: Context,
+    withRetry: Boolean
+): OkHttpClient {
+    val appContext = context.applicationContext
+
     val b = OkHttpClient.Builder()
         .connectTimeout(5, TimeUnit.SECONDS)
         .readTimeout(10, TimeUnit.SECONDS)
+        .addInterceptor(
+            AuthInterceptor(
+                tokenProvider = { TokenStore.load(appContext) },
+                onUnauthorized = { TokenStore.clear(appContext) }
+            )
+        )
+
     if (withRetry) b.addInterceptor(RetryInterceptor())
+
     return b.build()
 }
 

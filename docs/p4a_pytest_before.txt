@@ -1,0 +1,4 @@
+ImportError while loading conftest 'C:\Users\asus\Documents\musiwatch-before\api\tests\conftest.py'.
+tests\conftest.py:28: in <module>
+    from app.auth import AUD, ISS, PRIVATE_KEY  # noqa: E402
+E   ModuleNotFoundError: No module named 'app.auth'
