@@ -6,7 +6,7 @@ from fastapi import FastAPI, Request, Response
 from fastapi.middleware.gzip import GZipMiddleware
 from .sync import pool, router as sync_router
 
-app = FastAPI(title="MusiWatch API - Praktik 1")
+app = FastAPI(title="MusiWatch API - Praktik 2")
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.include_router(sync_router)
 STATIONS = [{"id": f"S-{i:03d}", "name": f"Stasiun {i}",
