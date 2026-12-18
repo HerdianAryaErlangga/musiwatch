@@ -14,12 +14,13 @@ services:
       interval: 5s
       retries: 10
   api:
-    image: musiwatch/api:0.4.0
+    image: musiwatch/api:0.5.0
     build: { context: ../api }
     environment:
       DATABASE_URL: postgresql://musiwatch:${DB_PASSWORD}@db:5432/musiwatch
       JWT_PRIVATE_KEY_FILE: /run/secrets/jwt/jwt_private.pem
       JWT_PUBLIC_KEY_FILE: /run/secrets/jwt/jwt_public.pem
+      SUMMARY_MODE: ${SUMMARY_MODE:-n1}
     volumes: ["./secrets:/run/secrets/jwt:ro"]
     expose: ["8000"]          # P4a: API tidak lagi dibuka ke host; hanya lewat Caddy
     depends_on:
@@ -33,5 +34,16 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./certs:/certs:ro
     depends_on: [api]
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    volumes: ["./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["127.0.0.1:9090:9090"]
+  grafana:
+    image: grafana/grafana:11.2.0
+    ports: ["127.0.0.1:3000:3000"]
+    volumes: ["./observability/grafana/provisioning:/etc/grafana/provisioning:ro"]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"        # lab saja
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
 volumes:
   dbdata:

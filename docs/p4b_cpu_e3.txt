@@ -1,0 +1,8 @@
+deploy-db-1 1.15%
+deploy-db-1 1.85%
+deploy-db-1 2.91%
+deploy-db-1 1.80%
+deploy-db-1 8.42%
+deploy-db-1 1.84%
+deploy-db-1 7.87%
+deploy-db-1 0.66%

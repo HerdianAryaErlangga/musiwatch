@@ -1,0 +1,9 @@
+                                                                                                          QUERY PLAN                                                                                                           
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=16.53..16.54 rows=1 width=72) (actual time=0.376..0.377 rows=1 loops=1)
+   ->  Index Scan using idx_meas_station_time on measurements  (cost=0.44..16.51 rows=3 width=12) (actual time=0.343..0.360 rows=3 loops=1)
+         Index Cond: ((station_id = 'S-001'::text) AND (measured_at >= (date_trunc('day'::text, now()) - '3 days'::interval)) AND (measured_at < ((date_trunc('day'::text, now()) - '3 days'::interval) + '1 day'::interval)))
+ Planning Time: 3.236 ms
+ Execution Time: 0.548 ms
+(5 rows)
+

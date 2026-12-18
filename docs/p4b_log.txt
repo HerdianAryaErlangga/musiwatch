@@ -1,0 +1,21 @@
+# GET /health/live
+# Header respons:
+HTTP/1.1 200 OK
+X-Request-Id: 6a8d5116-43f8-4fdd-8e4b-87ae1a125e9c
+# Log JSON API (rid sama):
+{"rid": "6a8d5116-43f8-4fdd-8e4b-87ae1a125e9c", "method": "GET", "path": "/health/live", "status": 200, "duration_ms": 0.9}
+
+# GET /health/ready
+# Header respons:
+HTTP/1.1 200 OK
+X-Request-Id: 97ae1703-8a59-4a15-8f69-67e9bcdafad4
+# Log JSON API (rid sama):
+{"rid": "97ae1703-8a59-4a15-8f69-67e9bcdafad4", "method": "GET", "path": "/health/ready", "status": 200, "duration_ms": 29.6}
+
+# GET /v1/stations
+# Header respons:
+HTTP/1.1 401 Unauthorized
+X-Request-Id: 6d9c25fb-10cf-40d0-82fe-4829c50250a9
+# Log JSON API (rid sama):
+{"rid": "6d9c25fb-10cf-40d0-82fe-4829c50250a9", "method": "GET", "path": "/v1/stations", "status": 401, "duration_ms": 11.3}
+
