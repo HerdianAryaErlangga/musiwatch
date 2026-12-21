@@ -1,13 +1,16 @@
-# Sumber: Modul Praktikum P3, Langkah 2 (verbatim)
+# Sumber: Modul Praktikum P3 Langkah 2 + P4a Langkah 2.
+# P4a: officer_id diisi dari klaim `sub`, bukan dari body.
+# TAMBAHAN P4a (di luar teks modul): push/pull dibatasi ke stasiun di wilayah pengguna. Tanpa ini,
+# /v1/sync/pull membocorkan data semua wilayah, yaitu celah BOLA yang sama dengan Latihan 10.3.
 import os
 from datetime import datetime
 from uuid import UUID
-from .auth import current_user
 from fastapi import APIRouter, Depends
+from .auth import current_user
+from .stations import STATIONS_BY_ID, station_ids_in_region
 from pydantic import BaseModel, Field
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
-from .stations import STATIONS_BY_ID, station_ids_in_region
 
 pool = ConnectionPool(os.environ["DATABASE_URL"], min_size=1, max_size=10, open=True)
 router = APIRouter(prefix="/v1/sync")
@@ -16,7 +19,7 @@ class Change(BaseModel):
     id: UUID
     base_version: int | None = None     # None = data baru dari klien
     station_id: str
-    officer_id: str | None = None       # P4a: diabaikan; server memakai klaim sub
+    officer_id: str | None = None      # P4a: diabaikan; server memakai klaim sub
     ph: float | None = Field(None, ge=0, le=14)
     turbidity_ntu: float | None = Field(None, ge=0)
     temp_c: float | None = None
@@ -24,10 +27,8 @@ class Change(BaseModel):
     measured_at: datetime
     deleted: bool = False
 
-
 class PushBatch(BaseModel):
     changes: list[Change] = Field(max_length=500)
-
 
 @router.post("/push")
 def push(batch: PushBatch, user: dict = Depends(current_user)):

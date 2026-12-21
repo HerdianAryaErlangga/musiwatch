@@ -1,3 +1,4 @@
+# Sumber: Modul Praktikum P2, Langkah 2 (verbatim)
 FROM python:3.12-slim
 WORKDIR /app
 COPY requirements.txt .
