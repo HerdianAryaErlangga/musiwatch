@@ -1,3 +1,5 @@
+# Varian pembanding P2 Langkah 2: base image penuh (bukan slim). Build dari folder api/:
+#   docker build -f variants/Dockerfile.full -t musiwatch/api:full .
 FROM python:3.12
 WORKDIR /app
 COPY requirements.txt .

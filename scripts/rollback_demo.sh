@@ -5,13 +5,13 @@ set -euo pipefail
 CLUSTER=musiwatch-rb
 kind create cluster --name $CLUSTER || true
 docker build -t musiwatch/api:0.5.0 api/
-TMP=$(mktemp -d); cp -r api "$TMP/"
-python3 - "$TMP/api/app/main.py" <<'PY'
+WORK=$(mktemp -d); cp -r api "$WORK/"
+python3 - "$WORK/api/app/main.py" <<'PY'
 import sys; p = sys.argv[1]; s = open(p).read()
 s = s.replace('def ready(response: Response):\n', 'def ready(response: Response):\n    response.status_code = 503\n    return {"status": "rusak-sengaja"}\n', 1)
 open(p, "w").write(s)
 PY
-docker build -t musiwatch/api:0.5.1 "$TMP/api"; rm -rf "$TMP"
+docker build -t musiwatch/api:0.5.1 "$WORK/api"; rm -rf "$WORK"
 kind load docker-image musiwatch/api:0.5.0 musiwatch/api:0.5.1 --name $CLUSTER
 kubectl apply -f deploy/k8s/staging/
 ./deploy/scripts/create-staging-secrets.sh

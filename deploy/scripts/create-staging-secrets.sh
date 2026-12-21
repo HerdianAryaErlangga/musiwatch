@@ -13,10 +13,10 @@ kubectl create secret generic db-secret --from-literal=password="$DB_PASSWORD" -
 kubectl create secret generic api-secret \
   --from-literal=DATABASE_URL="postgresql://musiwatch:${DB_PASSWORD}@db:5432/musiwatch" \
   --dry-run=client -o yaml | apply
-TMP=$(mktemp -d)
-openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$TMP/jwt_private.pem" 2>/dev/null
-openssl rsa -in "$TMP/jwt_private.pem" -pubout -out "$TMP/jwt_public.pem" 2>/dev/null
+WORK=$(mktemp -d)
+openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$WORK/jwt_private.pem" 2>/dev/null
+openssl rsa -in "$WORK/jwt_private.pem" -pubout -out "$WORK/jwt_public.pem" 2>/dev/null
 kubectl create secret generic jwt-keys \
-  --from-file=jwt_private.pem="$TMP/jwt_private.pem" --from-file=jwt_public.pem="$TMP/jwt_public.pem" \
+  --from-file=jwt_private.pem="$WORK/jwt_private.pem" --from-file=jwt_public.pem="$WORK/jwt_public.pem" \
   --dry-run=client -o yaml | apply
-rm -rf "$TMP"
+rm -rf "$WORK"

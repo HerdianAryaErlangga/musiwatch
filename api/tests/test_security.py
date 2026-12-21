@@ -1,7 +1,8 @@
 # Sumber: Modul Praktikum P4a, Langkah 3 (verbatim) + TAMBAHAN: token kedaluwarsa dan push lintas wilayah.
 import base64, json, uuid
 
-def b64(d): return base64.urlsafe_b64encode(json.dumps(d).encode()).rstrip(b"=").decode()
+def b64(d):
+    return base64.urlsafe_b64encode(json.dumps(d).encode()).rstrip(b"=").decode()
 
 def test_tanpa_token_401(client):
     assert client.get("/v1/stations/S-001/measurements").status_code == 401
