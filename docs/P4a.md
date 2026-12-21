@@ -1,6 +1,6 @@
 # Lembar Kerja Praktik 4a - Keamanan (P4.1)
 
-Nama/NIM: (salin dari baris yang sama di docs/P3.md)            Tag Git: p4a-final
+            Tag Git: p4a-final
 
 ## 1. Threat model STRIDE
 
