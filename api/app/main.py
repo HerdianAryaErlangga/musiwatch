@@ -1,28 +1,24 @@
-# Sumber: Modul Praktikum P1 Langkah 1 + P2 Langkah 1 + P3 Langkah 2 (router sync, readiness ke DB)
-import hashlib, json, random, time
-import os
+# Sumber: Modul Praktikum P1 L1 + P2 L1 + P3 L2 + P4a L2 + P4b L1 (log terstruktur dan /metrics)
+import hashlib, json, os, random, time
 from datetime import datetime, timezone
 from fastapi import Depends, FastAPI, Request, Response
 from fastapi.middleware.gzip import GZipMiddleware
 from .auth import current_user, router as auth_router
 from .measurements import router as measurements_router
+from .observability import setup as setup_observability   # <-- 4b (baris 1 dari 2)
 from .stations import STATIONS
 from .sync import pool, router as sync_router
 
-app = FastAPI(title="MusiWatch API - Praktik 2")
+app = FastAPI(title="MusiWatch API - Praktik 4b")
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.include_router(auth_router)
 app.include_router(sync_router)
 app.include_router(measurements_router)
-
-STATIONS = [{"id": f"S-{i:03d}", "name": f"Stasiun {i}",
-             "region": "ilir-barat" if i % 2 else "seberang-ulu",
-             "lat": round(-2.99 + i * 0.001, 6), "lon": round(104.75 + i * 0.001, 6),
-             "description": "Titik sampel tepian Sungai Musi. " * 5}
-            for i in range(1, 501)]
+setup_observability(app)                                   # <-- 4b (baris 2 dari 2, setelah semua router)
 
 @app.get("/v1/stations")
-def list_stations(request: Request, response: Response, limit: int = 50, offset: int = 0, user: dict = Depends(current_user)):
+def list_stations(request: Request, response: Response, limit: int = 50, offset: int = 0,
+                  user: dict = Depends(current_user)):
     limit = max(1, min(limit, 500))
     page = STATIONS[offset: offset + limit]
     etag = '"' + hashlib.sha256(json.dumps(page, sort_keys=True).encode()).hexdigest()[:16] + '"'
@@ -44,11 +40,11 @@ DATABASE_URL = os.environ.get("DATABASE_URL", "")
 
 @app.get("/health/live")
 def live():
-    return {"status": "alive"}
+    return {"status": "alive"}            # tidak memeriksa dependensi
 
 @app.get("/health/ready")
 def ready(response: Response):
-    # Praktik 3: siap hanya bila database dapat dijangkau (gagal = 503)
+    # siap hanya bila database dapat dijangkau (gagal = 503)
     try:
         with pool.connection(timeout=2) as conn:
             conn.execute("SELECT 1")

@@ -1,0 +1,14 @@
+                                                                                                              QUERY PLAN                                                                                                               
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=7796.19..7796.20 rows=1 width=72) (actual time=34.866..40.145 rows=1 loops=1)
+   ->  Gather  (cost=7795.96..7796.17 rows=2 width=72) (actual time=34.631..40.103 rows=3 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         ->  Partial Aggregate  (cost=6795.96..6795.97 rows=1 width=72) (actual time=17.434..17.435 rows=1 loops=3)
+               ->  Parallel Seq Scan on measurements  (cost=0.00..6795.94 rows=2 width=26) (actual time=6.922..17.234 rows=1 loops=3)
+                     Filter: ((station_id = 'S-001'::text) AND (measured_at >= (date_trunc('day'::text, now()) - '3 days'::interval)) AND (measured_at < ((date_trunc('day'::text, now()) - '3 days'::interval) + '1 day'::interval)))
+                     Rows Removed by Filter: 100002
+ Planning Time: 8.937 ms
+ Execution Time: 40.593 ms
+(10 rows)
+
