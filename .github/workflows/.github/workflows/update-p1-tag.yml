@@ -1,0 +1,24 @@
+
+name: Update P1 Final Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-tag:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Move p1-final to latest main
+        run: |
+          git fetch origin main
+          git tag -f p1-final origin/main
+          git push origin refs/tags/p1-final --force
