@@ -30,7 +30,7 @@ def login(body: Login):
     if not user or not bcrypt.checkpw(body.password.encode(), user["password_hash"].encode()):
         raise HTTPException(401, "username atau kata sandi salah")   # pesan sama untuk keduanya
     now = int(time.time())
-    claims = {"sub": user["id"], "role": user["role"], "region": user["region"],
+    claims = {"sub": str(user["id"]), "role": user["role"], "region": user["region"],
               "iss": ISS, "aud": AUD, "iat": now, "exp": now + TTL, "jti": str(uuid.uuid4())}
     return {"access_token": jwt.encode(claims, PRIVATE_KEY, algorithm="RS256"),
             "token_type": "Bearer", "expires_in": TTL}
