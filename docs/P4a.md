@@ -1,7 +1,5 @@
 # Lembar Kerja Praktik 4a - Keamanan (P4.1)
 
-            Tag Git: p4a-final
-
 ## 1. Threat model STRIDE
 
 Dua endpoint yang dianalisis: `POST /v1/sync/push` dan `GET /v1/stations/{id}/measurements`. Aktor penyerang yang diasumsikan: petugas wilayah lain yang punya akun sah, pihak yang menyadap jaringan, dan pihak tanpa akun.
