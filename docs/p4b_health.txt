@@ -1,0 +1,16 @@
+== 1. DB hidup ==
+{"status":"alive"} <- live 200, 0.096853s
+{"status":"ready"} <- ready 200, 0.073806s
+ Container deploy-db-1 Stopping 
+ Container deploy-db-1 Stopped 
+== 2. DB mati ==
+{"status":"alive"} <- live 200, 0.061909s
+{"status":"not-ready"} <- ready 503, 0.069657s
+ Container deploy-db-1 Starting 
+ Container deploy-db-1 Started 
+== 3. DB hidup lagi ==
+{"status":"alive"} <- live 200, 0.077568s
+{"status":"not-ready"} <- ready 503, 0.065654s
+07:08:43 ready=503
+07:08:48 ready=503
+07:08:54 ready=200
