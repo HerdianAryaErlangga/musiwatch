@@ -70,8 +70,6 @@ dan `kubectl rollout undo` memulihkan layanan.
 
 ### Kendala dan Perbaikan
 
-### Kendala dan Perbaikan
-
 1. **Inisialisasi database menggunakan Docker Compose**
 
    Kendala: Konfigurasi Docker Compose memasang seluruh folder `api/db` ke direktori inisialisasi PostgreSQL. Akibatnya, seluruh file SQL berpotensi dijalankan secara otomatis ketika database pertama kali dibuat, termasuk file pengisian data awal sebanyak 300.000 baris dan file analisis query. Hal ini dapat menyebabkan database langsung terisi data dalam jumlah besar serta indeks yang dibutuhkan belum terbentuk.
