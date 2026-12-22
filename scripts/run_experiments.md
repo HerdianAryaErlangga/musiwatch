@@ -4,16 +4,16 @@ Token berlaku 15 menit; ambil ulang sebelum setiap eksperimen.
 
     export DC="docker compose -f deploy/docker-compose.yml"
     $DC up -d --build
-    $DC exec -T db psql -U musiwatch -d musiwatch < api/db/seed_300k.sql
-    $DC exec -T db psql -U musiwatch -d musiwatch < api/db/explain_one_day.sql      # catat: Seq Scan
+    $DC exec -T db psql -U musiwatch -d musiwatch < api/db/experiments/seed_300k.sql
+    $DC exec -T db psql -U musiwatch -d musiwatch < api/db/experiments/explain_one_day.sql      # catat: Seq Scan
 
     # E1: N+1, tanpa indeks
     export TOKEN=$(scripts/login.sh)
     BASE_URL=https://localhost:8443 k6 run -e OUT=e1.json loadtest/summary.js
 
     # E2: tambah indeks
-    $DC exec -T db psql -U musiwatch -d musiwatch < api/db/e2_create_index.sql
-    $DC exec -T db psql -U musiwatch -d musiwatch < api/db/explain_one_day.sql      # catat: Index/Bitmap Scan
+    $DC exec -T db psql -U musiwatch -d musiwatch < api/db/experiments/e2_create_index.sql
+    $DC exec -T db psql -U musiwatch -d musiwatch < api/db/experiments/explain_one_day.sql      # catat: Index/Bitmap Scan
     export TOKEN=$(scripts/login.sh)
     BASE_URL=https://localhost:8443 k6 run -e OUT=e2.json loadtest/summary.js
 

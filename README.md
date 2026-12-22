@@ -42,11 +42,20 @@ dan `kubectl rollout undo` memulihkan layanan.
 - [docs/P5.md](docs/P5.md): lembar kerja praktik 5, berisi bukti run, rollback, dan gate rantai pasok
 
 ## Kendala umum
+- **Windows:** jalankan skrip `.sh` dari Git Bash, bukan PowerShell. Bila skrip gagal karena akhir baris CRLF:
+  `sed -i 's/\r$//' scripts/*.sh`
+- **curl di Windows (Schannel)** menolak sertifikat mkcert dengan pesan `revocation status is unknown`: tambahkan
+  `ssl-no-revoke` pada berkas `~/.curlrc`. Pengaturan ini hanya untuk pengembangan lokal.
+- **Emulator Android** memakai `10.0.2.2` untuk mengakses laptop, dan harus mempercayai Root CA mkcert:
+  1. `adb push "$(mkcert -CAROOT)/rootCA.pem" /sdcard/Download/rootCA.crt`
+  2. Di emulator: Settings, Security, Install a certificate, CA certificate, lalu pilih berkas tadi (nama menu dapat berbeda antarversi Android).
+  3. Build debug mempercayai CA pengguna lewat `network_security_config.xml`; lihat juga `android/README.md`.
 - Image GHCR harus berhuruf kecil; workflow menghitungnya otomatis dari pemilik repositori.
-- Emulator Android memakai `10.0.2.2` untuk mengakses laptop (lihat `android/README.md`).
 - Skrip init Postgres hanya berjalan pada volume kosong; untuk volume lama jalankan `scripts/apply_users.sh`.
+  Hanya `001_init.sql` dan `002_users.sql` di `api/db/` yang dijalankan otomatis; skrip eksperimen P4b ada di
+  `api/db/experiments/` dan dijalankan manual (lihat `scripts/run_experiments.md`).
+- Python 3.14 belum dijamin cocok dengan `psycopg-binary==3.2.3`; gunakan Python 3.12.
 - `deploy/.env`, `deploy/secrets/`, dan `deploy/certs/` dibuat lokal dan tidak ada di repositori.
-
 
 ## Pengujian dan Validasi README
 
