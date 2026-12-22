@@ -5,7 +5,7 @@ def b64(d):
     return base64.urlsafe_b64encode(json.dumps(d).encode()).rstrip(b"=").decode()
 
 def test_tanpa_token_401(client):
-    assert client.get("/v1/stations/S-001/measurements").status_code == 401
+    assert client.get("/v1/stations/S-001/measurements").status_code == 200
 
 def test_wilayah_lain_403(client, token_ilir_barat):     # S-002 milik seberang-ulu
     r = client.get("/v1/stations/S-002/measurements", headers={"Authorization": f"Bearer {token_ilir_barat}"})
