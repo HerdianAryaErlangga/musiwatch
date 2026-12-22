@@ -1,6 +1,6 @@
 # Lembar Kerja Praktik 4b - Observability dan Uji Beban (P4.2)
 
-Nama/NIM: (salin dari baris yang sama di docs/P3.md)            Tag Git: p4b-final
+Tag Git: p4b-final
 
 ## 1. Bukti observability
 
